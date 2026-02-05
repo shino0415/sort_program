@@ -1,0 +1,50 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: ex12_1
+      id: ex12_1
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: ex12_1
+        setup-command: ''
+        command: "./locked/ex12_1.sh"
+        timeout: 1
+        max-score: 100
+    - name: ex12_2
+      id: ex12_2
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: ex12_2
+        setup-command: ''
+        command: "./locked/ex12_2.sh"
+        timeout: 1
+        max-score: 20
+    - name: ex12_3
+      id: ex12_3
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: ex12_3
+        setup-command: ''
+        command: "./locked/ex12_3.sh"
+        timeout: 1
+        max-score: 3
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        EX12_1_RESULTS: "${{steps.ex12_1.outputs.result}}"
+        EX12_2_RESULTS: "${{steps.ex12_2.outputs.result}}"
+        EX12_3_RESULTS: "${{steps.ex12_3.outputs.result}}"
+      with:
+        runners: ex12_1,ex12_2,ex12_3
